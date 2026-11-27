@@ -1,0 +1,10 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.webm
+.pio/
+# model ONNX besar tidak masuk git (AGENTS §1.7); dokumentasikan unduhannya
+src/omni_infer/models/*.onnx

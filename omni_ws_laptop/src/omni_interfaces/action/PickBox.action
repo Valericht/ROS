@@ -1,0 +1,8 @@
+# Misi penuh: GoToBox -> AlignToBox -> gripper -> verifikasi (R-R13)
+string target            # "earth" | "sky"
+float32 timeout_s        # 0 = default parameter
+---
+bool success
+string reason
+---
+string state

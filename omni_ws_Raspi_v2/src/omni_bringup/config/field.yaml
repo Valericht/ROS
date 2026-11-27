@@ -1,0 +1,30 @@
+# Profil parameter lapangan (R-R15 / DESIGN D12). Dimuat TERAKHIR sehingga menimpa default tiap node.
+# Semua angka yang bergantung lapangan/robot nyata dikumpulkan di sini. Nilai TODO(lapangan) = PRD §11, ukur dulu.
+# Catatan: posisi kamera di robot ada di omni_description/config/robot.yaml; ukuran/rintangan lapangan di
+# omni_nav/config/field_spec.yaml (lalu regenerasi peta); posisi tag di omni_localization/config/tag_map.yaml.
+omni_bridge:
+  ros__parameters:
+    yaw_sign: 1                       # buktikan dengan: ros2 run omni_bridge yaw_check
+    max_vx: 0.4                       # TODO(lapangan)
+    max_vy: 0.4
+    max_lin: 0.4
+    max_w: 1.5
+
+box_detector:
+  ros__parameters:
+    box_size_cm: [10.0, 10.0, 10.0]   # TODO(lapangan): ukuran fisik kotak Earth/Sky [lebar, tinggi, dalam]
+
+apriltag:
+  ros__parameters:
+    family: 36h11                     # TODO(lapangan)
+    size: 0.10                        # TODO(lapangan): sisi hitam tag (m); samakan tag.sizes di apriltag.yaml
+
+tag_localizer:
+  ros__parameters:
+    max_tag_range: 2.5
+    initial_pose: [.nan, .nan, .nan]  # [x, y, yaw_rad] di map; NaN = dari tag pertama
+
+omni_mission:
+  ros__parameters:
+    grip_distance_m: 0.10             # TODO(lapangan): kalibrasi gripper
+    lateral_offset_m: 0.0             # TODO(lapangan)

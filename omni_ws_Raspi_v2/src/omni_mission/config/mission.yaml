@@ -1,0 +1,36 @@
+# R-R12/R-R13/R-R14 v2: parameter misi (hold-based, tanpa Nav2). Tidak ada angka lapangan di kode.
+omni_mission:
+  ros__parameters:
+    base_frame: base_link
+    class_earth: earth_box
+    class_sky: sky_box
+    track_max_age_s: 0.5          # /box/tracks lebih tua -> dianggap tak ada
+    stable_frames_min: 3          # minimal bingkai stabil (infer juga menyaring)
+    control_rate_hz: 20.0         # >= 20 Hz saat memberi vel (PRD NFR-03)
+
+    # FSM
+    find_box_timeout_s: 8.0       # PRD S4/S5: tanpa track stabil -> release (skip)
+    grip_settle_s: 0.5            # firmware menunggu gripper (config.h)
+    grip_timeout_s: 3.0           # gp tak aktif -> ABORT (AGENTS §7.6)
+    release_timeout_s: 12.0       # > 8 s release implisit ESP; lewat ini -> ABORT
+    done_stable_s: 1.0            # nav_phase==0 stabil -> DONE
+    vision_wp_ids: []             # kosong = terima semua hold (ESP hanya hold di WP vision)
+
+    # AlignToBox (servo PI). Toleransi awal PRD: lateral 2 cm, yaw 3 deg, jarak jepit +-1 cm.
+    grip_distance_m: 0.10         # TODO(lapangan): kalibrasi dengan gripper
+    lateral_offset_m: 0.0         # TODO(lapangan)
+    tol_lateral_m: 0.02
+    tol_yaw_deg: 3.0
+    tol_dist_m: 0.01
+    converge_frames: 3
+    kp_x: 1.2
+    ki_x: 0.15
+    kp_y: 1.5
+    ki_y: 0.2
+    kp_w: 1.6
+    ki_w: 0.1
+    align_max_v: 0.08             # m/s selama pendekatan
+    align_max_w: 0.4
+    lost_timeout_s: 0.6
+    lost_retry_s: 3.0
+    align_timeout_s: 25.0

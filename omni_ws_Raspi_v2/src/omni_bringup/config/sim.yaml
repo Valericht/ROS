@@ -1,0 +1,4 @@
+# Profil simulasi (R-R16): parameter yang sama dengan robot nyata, hanya sumber waktu/sensor berbeda.
+# Misi v2 hold-based tidak punya parameter khusus simulasi; kosongkan dan timpa lewat field.yaml bila perlu.
+omni_mission:
+  ros__parameters: {}

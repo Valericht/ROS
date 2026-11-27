@@ -1,0 +1,7 @@
+# R-R8/R-R13: titik pencarian kotak (map frame). Dicoba berurutan sampai kotak target terlihat stabil.
+# TODO(lapangan): CONTOH. Pilih titik yang memberi pandangan ke area kotak dan bebas rintangan.
+search_points:
+  - {name: sp_center, x: 1.50, y: 0.50, yaw_deg: 90.0}
+  - {name: sp_west,   x: 0.60, y: 1.20, yaw_deg: 0.0}
+  - {name: sp_north,  x: 1.50, y: 1.90, yaw_deg: -90.0}
+  - {name: sp_east,   x: 2.40, y: 1.20, yaw_deg: 180.0}

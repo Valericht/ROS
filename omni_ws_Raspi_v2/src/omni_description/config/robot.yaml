@@ -1,0 +1,20 @@
+# Parameter geometri robot (R-R2). Dibaca launch lalu diteruskan ke xacro.
+# Frame ROS (REP-103): +x depan, +y kiri. Sudut firmware (+x kanan) dikonversi: ros = fw - 90 deg.
+# Nilai bertanda TODO(lapangan) = ukur di robot nyata (PRD §11), jangan ditebak diam-diam.
+robot:
+  body_radius_m: 0.12          # jarak pusat-roda (PRD §2)
+  wheel_radius_m: 0.0488       # config.h WHEEL_R_CM
+  wheel_width_m: 0.03
+  wheel_angles_fw_deg: [90.0, 210.0, 330.0]   # THETA_DEG
+  body_height_m: 0.10
+  camera:
+    x: 0.10                    # TODO(lapangan): posisi kamera di base_link
+    y: 0.0
+    z: 0.15
+    roll_deg: 0.0
+    pitch_deg: 15.0            # TODO(lapangan): + = menunduk
+    yaw_deg: 0.0
+  ultrasonic:
+    # Indeks 0 depan (fw 90), 1 kiri (fw 180), 2 kanan (fw 0)  -> yaw ROS 0, +90, -90
+    z: 0.06
+    radius_m: 0.12

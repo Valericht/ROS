@@ -1,0 +1,9 @@
+# Nav2 ke titik standoff di depan kotak target (R-R13, tanpa menjepit)
+string target            # "earth" | "sky"
+float32 timeout_s        # 0 = pakai default parameter
+---
+bool success
+string reason
+---
+string state
+uint32 search_index

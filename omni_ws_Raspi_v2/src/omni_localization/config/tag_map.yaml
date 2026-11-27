@@ -1,0 +1,14 @@
+# R-R7: peta tag (id -> pose di `map`). CONTOH: ganti dengan hasil ukur lapangan.
+# TODO(lapangan): posisi, tinggi, dan keluarga/ukuran tag belum diketahui (PRD §11).
+# Tag tegak di dinding: x, y, z (pusat tag, m) dan facing_yaw_deg = arah normal muka tag di map (derajat, CCW dari +x map).
+# Tag rebah/miring: ganti facing_yaw_deg dengan rpy_deg: [roll, pitch, yaw] kerangka tag (z keluar muka).
+tag_family: tag36h11
+coverage:                  # dipakai skrip check_tag_coverage
+  max_gap_m: 1.5
+  max_tag_range: 2.5
+  max_view_angle_deg: 60.0
+tags:
+  0: {x: 0.00, y: 1.20, z: 0.15, facing_yaw_deg: 0.0}      # dinding barat, menghadap +x
+  1: {x: 3.00, y: 1.20, z: 0.15, facing_yaw_deg: 180.0}    # dinding timur, menghadap -x
+  2: {x: 1.50, y: 0.00, z: 0.15, facing_yaw_deg: 90.0}     # dinding selatan, menghadap +y
+  3: {x: 1.50, y: 2.40, z: 0.15, facing_yaw_deg: -90.0}    # dinding utara, menghadap -y

@@ -1,0 +1,42 @@
+# R-R3. Parameter bridge. Tidak ada angka lapangan di kode: ubah di sini / profil bringup.
+omni_bridge:
+  ros__parameters:
+    port: /dev/omni_esp
+    baud: 460800
+    pv_expected: 2
+    yaw_sign: 1                 # dibuktikan uji putar 360: ros2 run omni_bridge yaw_check
+    odom_frame: odom
+    base_frame: base_link
+    us_frames: [us_front, us_left, us_right]
+    # batas kecepatan Pi (firmware tetap meng-clamp ulang, S8). TODO(lapangan): kecepatan maks aman
+    max_vx: 0.4
+    max_vy: 0.4
+    max_lin: 0.4
+    max_w: 1.5
+    cmd_timeout_s: 0.3          # /cmd_vel berhenti > 300 ms -> kecepatan nol
+    vel_rate_hz: 25.0           # kirim ulang vel (minimal 20 Hz)
+    hb_rate_hz: 10.0
+    obs_rate_hz: 10.0           # kirim `obs` dari /vision/obstacles
+    obs_timeout_s: 0.5          # set obstacle lebih tua dari ini dianggap basi (firmware juga membuang > 500 ms)
+    status_timeout_s: 0.5
+    base_latency_s: 0.003
+    range_min_m: 0.02
+    range_max_m: 4.0
+    range_fov_rad: 0.26
+    # kovarians /odom_raw (R-R4)
+    pos_std_m: 0.02
+    yaw_std_rad: 0.02
+    vel_std_ms: 0.03
+    w_std_rads: 0.03
+    slip_factor: 10.0
+    degraded_factor: 25.0
+    stuck_factor: 25.0
+    pose_jump_factor: 100.0
+    et_low: 0.6
+    et_low_factor: 20.0
+    imu_yaw_var: 0.0004
+    imu_gyro_var: 0.0004
+    # Penimpa kontrak protokol (isi bila PRD ESP §4 berbeda dari asumsi di protocol.py), JSON:
+    flag_bits_json: ''
+    status_keys_json: ''
+    deny_text_json: '{"9": "mode ROS ditolak: pengaman terkunci, nav/rute/jog berjalan, pose tidak valid, mtest/autotune aktif, atau detak serial mati"}'

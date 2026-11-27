@@ -1,0 +1,22 @@
+# R-R15: jalan otomatis saat boot, target siap otonom < 60 detik, restart bila crash.
+# Pasang: sudo scripts/install_service.sh   (sesuaikan User dan jalur workspace)
+[Unit]
+Description=Omni-3X ROS 2 stack
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=omni
+Environment=ROS_DOMAIN_ID=0
+Environment=RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+ExecStart=/bin/bash -lc 'source /opt/ros/jazzy/setup.bash && source /home/omni/omni_ws/install/setup.bash && exec ros2 launch omni_bringup real.launch.py'
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=15
+# pesan kecepatan nol sampai node bridge menutup: bridge mengirim vel nol saat berhenti
+LimitRTPRIO=50
+
+[Install]
+WantedBy=multi-user.target

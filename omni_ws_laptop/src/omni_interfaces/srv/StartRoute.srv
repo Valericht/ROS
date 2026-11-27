@@ -1,0 +1,4 @@
+uint8 route        # 0..3 (A-D)
+---
+bool success
+string message

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>omni_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch real/sim, profil field.yaml, systemd, udev, rosbag ring buffer, pemantau CPU (R-R1, R-R15, R-R16)</description>
+  <maintainer email="dev@omni3x.local">omni3x</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>omni_interfaces</exec_depend>
+  <exec_depend>omni_description</exec_depend>
+  <exec_depend>omni_bridge</exec_depend>
+  <exec_depend>omni_vision</exec_depend>
+  <exec_depend>omni_localization</exec_depend>
+  <exec_depend>omni_nav</exec_depend>
+  <exec_depend>omni_mission</exec_depend>
+  <exec_depend>rosbag2</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

@@ -1,0 +1,47 @@
+# R-R6, R-R9, R-R11: parameter node visi. Tidak ada angka lapangan di kode.
+image_rectifier:
+  ros__parameters:
+    optical_frame: camera_optical_frame
+
+floor_seg:
+  ros__parameters:
+    base_frame: base_link
+    camera_optical_frame: camera_optical_frame
+    proc_width: 320
+    max_rate_hz: 15.0           # target >= 10 Hz
+    range_min: 0.3
+    range_max: 2.0
+    angle_min: -0.8
+    angle_max: 0.8
+    angle_inc: 0.0175
+    unseen_is_obstacle: true    # R-R9: area tidak terlihat dianggap halangan
+    roi_rows: [0.80, 0.97]      # area tepat di depan robot untuk adaptasi warna lantai
+    roi_cols: [0.30, 0.70]
+    chroma_k: 3.2
+    dark_tol: 90.0              # bayangan (lebih gelap) tidak dianggap halangan
+    bright_tol: 55.0
+    publish_debug: false
+    # /vision/obstacles (dasar pesan `obs` ke ESP). TODO(lapangan): jarak/lebar sesuai hasil uji lantai
+    obs_max_range_m: 0.8
+    obs_gap_m: 0.12
+    obs_min_bins: 2
+    obs_min_radius_m: 0.04
+    obs_max_points: 8
+    box_half_width_m: 0.08      # setengah lebar kotak target untuk mask_boxes (dari /box/tracks)
+
+box_detector:
+  ros__parameters:
+    backend: onnx               # onnx | ncnn
+    model_path: ""              # diisi launch (models/boxes_320.onnx)
+    ncnn_param: ""
+    input_size: 320
+    conf_threshold: 0.5
+    nms_iou: 0.5
+    stable_frames: 3            # N bingkai berturut-turut
+    max_missed: 5
+    iou_threshold: 0.3
+    max_fps: 15.0
+    box_size_cm: [10.0, 10.0, 10.0]     # TODO(lapangan): ukuran fisik kotak Earth/Sky [lebar, tinggi, dalam]
+    min_valid_dist_m: 0.1
+    max_valid_dist_m: 1.5
+    loc_good_tag_age_s: 5.0     # pose map hanya bila tag terlihat dalam N detik terakhir

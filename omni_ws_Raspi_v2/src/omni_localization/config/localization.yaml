@@ -1,0 +1,24 @@
+# R-R7: parameter tag_localizer. tag_map_file diisi launch.
+tag_localizer:
+  ros__parameters:
+    map_frame: map
+    base_frame: base_link
+    camera_optical_frame: camera_optical_frame
+    tag_frame_format: "tag_{id}"       # harus sama dengan tag.frames di apriltag_ros (omni_vision)
+    tf_timeout_s: 0.1
+    max_detection_age_s: 0.3
+    max_tag_range: 2.5                 # m; lebih jauh ditolak
+    min_tag_range: 0.15
+    max_view_angle_deg: 60.0           # terlalu miring ditolak
+    min_decision_margin: 30.0          # ambigu bila di bawah ini
+    max_hamming: 0
+    max_pose_z_err: 0.15
+    max_tilt_deg: 15.0
+    sigma_xy0: 0.01                    # sigma = s0 + k*d^2  (kovarians ~ kuadrat jarak)
+    sigma_xy_k: 0.01
+    sigma_yaw0_deg: 1.0
+    sigma_yaw_k_deg: 1.0
+    oblique_gain: 1.0
+    max_gap_m: 1.5
+    # Pose awal: [x, y, yaw_rad] di map. NaN = ambil dari tag pertama yang terlihat.
+    initial_pose: [.nan, .nan, .nan]

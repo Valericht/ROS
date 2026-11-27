@@ -1,0 +1,267 @@
+# R-R8 + R-R9: parameter Nav2 (ROS 2 Jazzy). Robot holonomik, tanpa LiDAR, MPPI model Omni.
+# Rantai perintah: controller_server -> cmd_vel_nav -> velocity_smoother -> cmd_vel_smoothed
+#                  -> collision_monitor -> /cmd_vel -> omni_bridge.
+# Nilai bertanda TODO(lapangan) dikalibrasi di lapangan (PRD §11). Anggaran: controller 20 Hz, CPU rata-rata < 70%.
+# Placeholder diganti launch: yaml_filename, default_nav_to_pose_bt_xml, use_sim_time.
+
+map_server:
+  ros__parameters:
+    yaml_filename: ""
+
+bt_navigator:
+  ros__parameters:
+    global_frame: map
+    robot_base_frame: base_link
+    odom_topic: /odometry/filtered
+    transform_tolerance: 0.2
+    bt_loop_duration: 10
+    default_server_timeout: 20
+    wait_for_service_timeout: 1000
+    action_server_result_timeout: 900.0
+    navigators: ["navigate_to_pose"]
+    navigate_to_pose:
+      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+    default_nav_to_pose_bt_xml: ""     # diisi launch: behavior_trees/navigate_limited_recovery.xml
+
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    costmap_update_timeout: 0.30
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    odom_topic: /odometry/filtered
+    progress_checker_plugins: ["progress_checker"]
+    goal_checker_plugins: ["general_goal_checker"]
+    controller_plugins: ["FollowPath"]
+    use_realtime_priority: false
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.10
+      movement_time_allowance: 10.0
+    general_goal_checker:               # toleransi awal PRD R-R8: xy 5 cm, yaw 0,1 rad
+      stateful: True
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 0.05
+      yaw_goal_tolerance: 0.1
+    FollowPath:
+      plugin: "nav2_mppi_controller::MPPIController"
+      motion_model: "Omni"
+      time_steps: 40                    # TODO(lapangan): turunkan bila CPU > 70%
+      model_dt: 0.05
+      batch_size: 1000
+      iteration_count: 1
+      temperature: 0.3
+      gamma: 0.015
+      prune_distance: 1.5
+      transform_tolerance: 0.1
+      regenerate_noises: true
+      visualize: false
+      # TODO(lapangan): kecepatan maks aman. Harus <= batas di bridge.yaml (max_vx/max_vy/max_w).
+      vx_max: 0.30
+      vx_min: -0.30
+      vy_max: 0.30
+      wz_max: 1.0
+      vx_std: 0.2
+      vy_std: 0.2
+      wz_std: 0.4
+      ax_max: 0.8
+      ax_min: -0.8
+      ay_max: 0.8
+      az_max: 2.0
+      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic",
+                "PathAlignCritic", "PathFollowCritic", "PathAngleCritic"]
+      ConstraintCritic: {enabled: true, cost_power: 1, cost_weight: 4.0}
+      CostCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.81
+        critical_cost: 300.0
+        consider_footprint: false
+        collision_cost: 1000000.0
+        near_goal_distance: 0.5
+        trajectory_point_step: 2
+      GoalCritic: {enabled: true, cost_power: 1, cost_weight: 5.0, threshold_to_consider: 1.0}
+      GoalAngleCritic: {enabled: true, cost_power: 1, cost_weight: 3.0, threshold_to_consider: 0.5}
+      PathAlignCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 14.0
+        max_path_occupancy_ratio: 0.05
+        trajectory_point_step: 4
+        threshold_to_consider: 0.5
+        offset_from_furthest: 20
+        use_path_orientations: false
+      PathFollowCritic: {enabled: true, cost_power: 1, cost_weight: 5.0, offset_from_furthest: 5, threshold_to_consider: 1.4}
+      PathAngleCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 2.0
+        offset_from_furthest: 4
+        threshold_to_consider: 0.5
+        max_angle_to_furthest: 1.0
+        mode: 0
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_link
+      rolling_window: true              # R-R8: rolling 3x3 m
+      width: 3
+      height: 3
+      resolution: 0.05
+      robot_radius: 0.14                # badan 0.12 + margin
+      transform_tolerance: 0.2
+      plugins: ["obstacle_layer", "range_layer", "inflation_layer"]
+      obstacle_layer:                   # R-R9: pseudo-scan kamera (floor_seg)
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: vision_scan
+        vision_scan:
+          topic: /vision/scan
+          data_type: "LaserScan"
+          marking: True
+          clearing: True
+          max_obstacle_height: 2.0
+          obstacle_min_range: 0.0
+          obstacle_max_range: 2.0
+          raytrace_min_range: 0.0
+          raytrace_max_range: 2.0
+          inf_is_valid: True
+      range_layer:                      # R-R9: ultrasonik lewat RangeSensorLayer
+        plugin: "nav2_costmap_2d::RangeSensorLayer"
+        enabled: True
+        topics: ["/range/front", "/range/left", "/range/right"]
+        phi: 0.26
+        clear_threshold: 0.2
+        mark_threshold: 0.8
+        clear_on_max_reading: False
+        input_sensor_type: ALL
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.35          # standoff misi harus > nilai ini (omni_mission: min_standoff)
+      always_send_full_costmap: True
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      update_frequency: 2.0
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_link
+      robot_radius: 0.14
+      resolution: 0.025
+      track_unknown_space: false
+      transform_tolerance: 0.2
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: vision_scan
+        vision_scan:
+          topic: /vision/scan
+          data_type: "LaserScan"
+          marking: True
+          clearing: True
+          max_obstacle_height: 2.0
+          obstacle_max_range: 2.0
+          raytrace_max_range: 2.0
+          inf_is_valid: True
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.35
+      always_send_full_costmap: True
+
+planner_server:
+  ros__parameters:
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner::NavfnPlanner"
+      tolerance: 0.1
+      use_astar: true
+      allow_unknown: false
+
+behavior_server:                         # R-R8: perilaku pemulihan dibatasi (hanya wait)
+  ros__parameters:
+    local_costmap_topic: local_costmap/costmap_raw
+    global_costmap_topic: global_costmap/costmap_raw
+    local_footprint_topic: local_costmap/published_footprint
+    global_footprint_topic: global_costmap/published_footprint
+    cycle_frequency: 10.0
+    behavior_plugins: ["wait"]
+    wait:
+      plugin: "nav2_behaviors::Wait"
+    local_frame: odom
+    global_frame: map
+    robot_base_frame: base_link
+    transform_tolerance: 0.2
+
+velocity_smoother:
+  ros__parameters:
+    smoothing_frequency: 20.0
+    scale_velocities: False
+    feedback: "OPEN_LOOP"
+    max_velocity: [0.30, 0.30, 1.0]
+    min_velocity: [-0.30, -0.30, -1.0]
+    max_accel: [0.8, 0.8, 2.0]
+    max_decel: [-0.8, -0.8, -2.0]
+    odom_topic: /odometry/filtered
+    odom_duration: 0.1
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 0.5
+
+collision_monitor:                       # R-R8/R-R9: poligon dari /range/* dan /vision/scan
+  ros__parameters:
+    base_frame_id: "base_link"
+    odom_frame_id: "odom"
+    cmd_vel_in_topic: "cmd_vel_smoothed"
+    cmd_vel_out_topic: "cmd_vel"
+    state_topic: "collision_monitor_state"
+    transform_tolerance: 0.2
+    source_timeout: 1.0
+    base_shift_correction: True
+    stop_pub_timeout: 2.0
+    polygons: ["FootprintApproach"]
+    FootprintApproach:
+      type: "polygon"
+      action_type: "approach"
+      points: [0.15, 0.15, 0.15, -0.15, -0.15, -0.15, -0.15, 0.15]
+      time_before_collision: 1.0
+      simulation_time_step: 0.1
+      min_points: 3
+      visualize: True
+      enabled: True
+    observation_sources: ["vision_scan", "range_front", "range_left", "range_right"]
+    vision_scan:
+      type: "scan"
+      topic: "/vision/scan"
+      enabled: True
+    range_front:
+      type: "range"
+      topic: "/range/front"
+      enabled: True
+    range_left:
+      type: "range"
+      topic: "/range/left"
+      enabled: True
+    range_right:
+      type: "range"
+      topic: "/range/right"
+      enabled: True
+
+lifecycle_manager_navigation:
+  ros__parameters:
+    autostart: true
+    bond_timeout: 4.0
+    node_names: ["map_server", "controller_server", "planner_server", "behavior_server",
+                 "bt_navigator", "velocity_smoother", "collision_monitor"]

@@ -1,0 +1,19 @@
+# DESIGN §6.4 / §9: parameter node inferensi laptop. Tidak ada angka lapangan di kode.
+omni_infer:
+  ros__parameters:
+    base_frame: base_link
+    map_frame: map
+    camera_optical_frame: camera_optical_frame
+    image_topic: /camera/image_rect          # dari Pi (image_rectifier)
+    info_topic: /camera/camera_info_rect
+    model_path: ""                          # diisi launch (models/boxes_320.onnx) atau path absolut
+    input_size: 350
+    conf_threshold: 0.5
+    nms_iou: 0.5
+    stable_frames: 3                        # N bingkai berturut-turut untuk track stabil
+    max_missed: 5
+    iou_threshold: 0.3
+    max_fps: 15.0
+    box_size_cm: [10.0, 10.0, 10.0]         # TODO(lapangan): ukuran fisik kotak Earth/Sky [lebar, tinggi, dalam]
+    min_valid_dist_m: 0.1
+    max_valid_dist_m: 1.5

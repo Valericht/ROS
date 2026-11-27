@@ -1,0 +1,88 @@
+<?xml version="1.0"?>
+<!-- R-R2: model Omni-3X. Frame: base_link -> camera_link -> camera_optical_frame, us_front/left/right,
+     roda sebagai joint fixed (tidak ada joint_states). Semua nilai lewat xacro arg (config/robot.yaml). -->
+<robot name="omni3x" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="body_radius" default="0.12"/>
+  <xacro:arg name="wheel_radius" default="0.0488"/>
+  <xacro:arg name="wheel_width" default="0.03"/>
+  <xacro:arg name="body_height" default="0.10"/>
+  <xacro:arg name="wheel_angle0_fw_deg" default="90.0"/>
+  <xacro:arg name="wheel_angle1_fw_deg" default="210.0"/>
+  <xacro:arg name="wheel_angle2_fw_deg" default="330.0"/>
+  <xacro:arg name="cam_x" default="0.10"/>
+  <xacro:arg name="cam_y" default="0.0"/>
+  <xacro:arg name="cam_z" default="0.15"/>
+  <xacro:arg name="cam_roll_deg" default="0.0"/>
+  <xacro:arg name="cam_pitch_deg" default="15.0"/>
+  <xacro:arg name="cam_yaw_deg" default="0.0"/>
+  <xacro:arg name="us_z" default="0.06"/>
+  <xacro:arg name="us_radius" default="0.12"/>
+
+  <xacro:property name="PI" value="3.14159265358979"/>
+  <xacro:property name="D2R" value="${PI/180.0}"/>
+  <xacro:property name="R" value="$(arg body_radius)"/>
+  <xacro:property name="WR" value="$(arg wheel_radius)"/>
+  <xacro:property name="WW" value="$(arg wheel_width)"/>
+  <xacro:property name="BH" value="$(arg body_height)"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${WR + BH/2}"/>
+      <geometry><cylinder radius="${R}" length="${BH}"/></geometry>
+      <material name="body"><color rgba="0.2 0.4 0.8 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${WR + BH/2}"/>
+      <geometry><cylinder radius="${R}" length="${BH}"/></geometry>
+    </collision>
+  </link>
+
+  <!-- Roda: sudut ROS = sudut firmware - 90 deg. Sumbu roda tangensial. -->
+  <xacro:macro name="wheel" params="name fw_deg">
+    <xacro:property name="a" value="${(fw_deg - 90.0) * D2R}"/>
+    <link name="${name}">
+      <visual>
+        <origin rpy="${PI/2} 0 0"/>
+        <geometry><cylinder radius="${WR}" length="${WW}"/></geometry>
+        <material name="wheel"><color rgba="0.1 0.1 0.1 1"/></material>
+      </visual>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${R*cos(a)} ${R*sin(a)} ${WR}" rpy="0 0 ${a}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel name="wheel_0" fw_deg="$(arg wheel_angle0_fw_deg)"/>
+  <xacro:wheel name="wheel_1" fw_deg="$(arg wheel_angle1_fw_deg)"/>
+  <xacro:wheel name="wheel_2" fw_deg="$(arg wheel_angle2_fw_deg)"/>
+
+  <!-- Kamera: camera_link (x depan) dan camera_optical_frame (z maju, x kanan, y bawah) -->
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="$(arg cam_x) $(arg cam_y) $(arg cam_z)"
+            rpy="${$(arg cam_roll_deg) * D2R} ${$(arg cam_pitch_deg) * D2R} ${$(arg cam_yaw_deg) * D2R}"/>
+  </joint>
+  <link name="camera_optical_frame"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-PI/2} 0 ${-PI/2}"/>
+  </joint>
+
+  <!-- Ultrasonik: depan (yaw 0), kiri (+90), kanan (-90) -->
+  <xacro:macro name="us" params="name yaw_deg">
+    <link name="${name}"/>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${$(arg us_radius)*cos(yaw_deg*D2R)} ${$(arg us_radius)*sin(yaw_deg*D2R)} $(arg us_z)"
+              rpy="0 0 ${yaw_deg*D2R}"/>
+    </joint>
+  </xacro:macro>
+  <xacro:us name="us_front" yaw_deg="0"/>
+  <xacro:us name="us_left" yaw_deg="90"/>
+  <xacro:us name="us_right" yaw_deg="-90"/>
+</robot>

@@ -1,0 +1,14 @@
+# Servo visual PI sebelum gripper menjepit (R-R12)
+string target            # "earth" | "sky"
+float32 timeout_s        # 0 = default parameter
+---
+bool success
+string reason
+float32 lateral_err_m
+float32 dist_err_m
+float32 yaw_err_rad
+---
+string state
+float32 lateral_err_m
+float32 dist_err_m
+float32 yaw_err_rad

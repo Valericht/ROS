@@ -1,0 +1,5 @@
+# R-R1: nama tetap /dev/omni_esp untuk ESP32-S3 (hindari /dev/ttyUSB0 bergeser).
+# TODO(lapangan): cek ID perangkat dengan  udevadm info -a -n /dev/ttyUSB0 | grep -E 'idVendor|idProduct|serial'
+# Contoh di bawah untuk jembatan UART CP210x (10c4:ea60). CH340 = 1a86:7523; USB-CDC native ESP32-S3 = 303a:1001.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="omni_esp", MODE="0660", GROUP="dialout"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", SYMLINK+="omni_esp", MODE="0660", GROUP="dialout"

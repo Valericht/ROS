@@ -1,0 +1,11 @@
+# R-R6: CONTOH camera_info (Pi Camera 640x480, perkiraan). WAJIB diganti hasil kalibrasi papan catur:
+#   ros2 run omni_vision calibrate_camera <folder_foto_papan> --cols 9 --rows 6 --square 0.025 --out camera_info.yaml
+# Penerimaan: galat reproyeksi < 0.5 px. TODO(lapangan): kalibrasi kamera nyata.
+image_width: 640
+image_height: 480
+camera_name: pi_camera
+camera_matrix: {rows: 3, cols: 3, data: [500.0, 0.0, 320.0, 0.0, 500.0, 240.0, 0.0, 0.0, 1.0]}
+distortion_model: plumb_bob
+distortion_coefficients: {rows: 1, cols: 5, data: [0.0, 0.0, 0.0, 0.0, 0.0]}
+rectification_matrix: {rows: 3, cols: 3, data: [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]}
+projection_matrix: {rows: 3, cols: 4, data: [500.0, 0.0, 320.0, 0.0, 0.0, 500.0, 240.0, 0.0, 0.0, 0.0, 1.0, 0.0]}
